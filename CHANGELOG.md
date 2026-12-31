@@ -14,3 +14,8 @@ This covers the FreeBSD layer only. The version of Core it carries is in
   the shared configuration and makes zsh the login shell, on FreeBSD 15.2 and 14.5.
 - **`up` updates packages and never the base system**, including on FreeBSD 15, where the base
   system can be packages too. It ends with how the base system stands; `base-check` shows it.
+
+### Fixed
+
+- **Neovim's Ruby tools install.** FreeBSD packages `gem` apart from `ruby`, so `ruby-lsp` and
+  `rubocop` failed with "Could not find executable gem". `gem` is now installed too.
