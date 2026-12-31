@@ -16,10 +16,19 @@ pw useradd tester -m -G wheel -s /bin/sh
 cp -R "$(pwd)" /home/tester/dotfiles-FreeBSD
 chown -R tester /home/tester/dotfiles-FreeBSD
 df -h /
-su -l tester -c 'cd ~/dotfiles-FreeBSD && bash test/full-install-user.sh'
+su -l tester -c 'cd ~/dotfiles-FreeBSD && sudo pkg update -q && ./bootstrap.sh'
 [ "$(pw usershow tester | cut -d: -f10)" = /usr/local/bin/zsh ] || {
   echo "FAIL: zsh is not the login shell: $(pw usershow tester)" >&2
   exit 1
 }
 echo "zsh is the login shell"
+df -h /
+
+# The desktop, once the vendored Core has FreeBSD's part of it (bootstrap.sh says when).
+if su -l tester -c 'cd ~/dotfiles-FreeBSD && ./bootstrap.sh --help' | grep -q -- '^  --desktop'; then
+  su -l tester -c 'cd ~/dotfiles-FreeBSD && test/check-packages.sh install/desktop-packages.txt && ./bootstrap.sh --desktop && ./bootstrap.sh --desktop'
+  sh test/desktop.sh "$(pwd)/desktop-pictures"
+else
+  echo "no desktop yet: this Core does not have FreeBSD's part"
+fi
 df -h /
