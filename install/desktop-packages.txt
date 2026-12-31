@@ -15,6 +15,8 @@ xdotool        # shows and hides it with the pointer
 feh            # sets the wallpaper
 wallpapers-freebsd-kde  # the wallpaper: FreeBSD's logo, in blue
 fontconfig     # fc-list, fc-cache: the bar registers its own cap font
+dejavu         # fallback for ❖ and ✘ in the prompt: the Nerd Font lacks both
+noto-emoji     # fallback for the emoji Core prints, like ✨
 xrdb           # DPI setting
 xsetroot       # solid background
 xrandr         # resize
