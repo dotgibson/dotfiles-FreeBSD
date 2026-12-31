@@ -45,7 +45,7 @@ shot desktop
 
 # Every OS in the fleet shows its own wallpaper: compare the lower half of the screen with it.
 wall=/usr/local/share/wallpapers/stripes-freebsd-blue/contents/images/1920x1080.jpg
-magick "$wall" -resize '1440x900^' -gravity center -extent 1440x900 -crop 1400x420+20+460 +repage /tmp/wall.png
+magick "$wall" -resize '1440x900^' -gravity center -extent 1440x900 +gravity -crop 1400x420+20+460 +repage /tmp/wall.png
 magick /tmp/desktop.png -crop 1400x420+20+460 +repage /tmp/screen.png
 diff="$(magick compare -metric RMSE /tmp/screen.png /tmp/wall.png null: 2>&1 | sed 's/.*(\(.*\)).*/\1/')"
 if awk -v d="$diff" 'BEGIN { exit !(d ~ /^[0-9]/ && d + 0 < 0.05) }'; then ok "FreeBSD's own wallpaper shows"; else bad "the desktop does not show FreeBSD's wallpaper (difference: $diff)"; fi
