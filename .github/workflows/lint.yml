@@ -1,13 +1,31 @@
 name: probe
-on: { push: { branches: [probe/freebsd-facts] } }
-permissions: { contents: read }
+on: {push: {branches: [probe/freebsd-facts]}}
+permissions: {contents: read}
 jobs:
-  facts:
+  walls:
+    strategy: {fail-fast: false, matrix: {release: ['15.2','14.5']}}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy: { fail-fast: false, matrix: { release: ['15.2', '14.5'] } }
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with: { persist-credentials: false }
-      - uses: vmactions/freebsd-vm@6039daf7922cbb2e6f15e364505b13e777a06c45
-        with: { release: '${{ matrix.release }}', copyback: false, run: 'sh probe/facts.sh' }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: vmactions/freebsd-vm@6039daf7922cbb2e6f15e364505b13e777a06c45 # v1.6.2
+        with:
+          release: ${{ matrix.release }}
+          copyback: true
+          run: |
+            pkg update -f >/dev/null
+            pkg search -S comment -i wallpaper || true
+            pkg search -i wallpaper || true
+            pkg search -i backgrounds || true
+            for p in freebsd-8k-wallpapers wallpapers-freebsd-kde slim-freebsd-themes; do
+              echo "== $p"; pkg rquery '%n %v size=%sb download=%sB deps=%#d' $p || true
+              mkdir -p walls/$p; pkg fetch -y -o walls/$p $p || true
+              for f in $(find walls/$p -type f -name '*.pkg'); do ls -l $f; tar -xf $f -C walls/$p; rm $f; done
+            done
+            find / -xdev \( -iname '*beastie*' -o -iname '*wallpaper*' \) -not -path '*/walls/*' 2>/dev/null | head -20
+      - run: |
+          sudo apt-get install -yq imagemagick >/dev/null
+          mkdir out; find walls -type f \( -name '*.png' -o -name '*.jpg' \) | grep -v 6912x4320 | sort | while read -r f; do ls -l "$f"; convert "$f" -resize 960x540 "out/$(echo "$f" | tr / _ | sed 's/\.[a-z]*$//').jpg"; done; ls out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: {name: 'walls-${{ matrix.release }}', path: out}
