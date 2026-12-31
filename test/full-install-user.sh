@@ -29,11 +29,14 @@ export PATH="$HOME/.local/bin:$PATH"
 section "every tool is on PATH"
 for t in zsh tmux eza bat fd rg zoxide fzf delta btop tldr dust procs sd duf gron jc glow gum xh \
   doggo yq jnv jj difft ast-grep ouch lnav gping hyperfine viddy carapace git-absorb shellcheck \
-  shfmt starship atuin yazi lazygit gh uv op nvim tree-sitter node npm python3 pip go ruby cargo \
+  shfmt starship atuin yazi lazygit gh uv op nvim tree-sitter node npm python3 pip go ruby gem cargo \
   lua54 lua-language-server stylua luacheck gopls golangci-lint rust-analyzer terraform-ls buf \
   ruff ty yamllint curl wget jq w3m direnv gawk; do
   command -v "$t" >/dev/null || bad "missing: $t"
 done
+
+# Mason installs these two with gem, and both compile something.
+check "gem builds ruby-lsp and rubocop" gem install --no-document --install-dir /tmp/gems ruby-lsp rubocop
 
 section "the shell"
 zsh -lic 'core-doctor' </dev/null 2>&1 | tail -n 60
