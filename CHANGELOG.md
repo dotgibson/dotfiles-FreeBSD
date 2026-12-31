@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to **dotfiles-FreeBSD** are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+This covers the FreeBSD layer only. The version of Core it carries is in
+[`core.lock`](core.lock), and changes to Core are in dotfiles-core's own changelog.
+
+## [Unreleased]
+
+### Added
+
+- **The FreeBSD layer, terminal only.** `./bootstrap.sh` installs the tools from `pkg`, links
+  the shared configuration and makes zsh the login shell, on FreeBSD 15.2 and 14.5.
+- **`up` updates packages and never the base system**, including on FreeBSD 15, where the base
+  system can be packages too. It ends with how the base system stands; `base-check` shows it.
