@@ -66,8 +66,10 @@ editors/py-pynvim   # Neovim's Python provider
 
 # ── languages: from pkg, not mise ─────────────────────────────
 # mise downloads prebuilt runtimes, and upstream builds few of them for FreeBSD.
-node
-npm
+# Node.js 24, not the newer `node`: tree-sitter-cli depends on node24, and the two cannot be
+# installed together. Installing one removes the other, and its npm with it.
+node24
+npm-node24
 python3
 devel/py-pip
 go

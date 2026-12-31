@@ -42,13 +42,15 @@ base_is_packaged() { pkg which -q /usr/bin/uname >/dev/null 2>&1; }
 # non-zero only when it could not answer.
 pending() {
   local src db
+  # pkg refuses a database that root does not own unless this says it is meant.
+  export INSTALL_AS_USER=1
   src="$(pkg config PKG_DBDIR)" && [[ -r "$src/local.sqlite" ]] || return 1
   db="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles-core/freebsd-pkg"
   mkdir -p "$db" || return 1
   # Start from the system's catalogue, so the first run is not a full download.
   [[ -d "$db/repos" ]] || cp -R "$src/repos" "$db/" 2>/dev/null
   cp -f "$src/local.sqlite" "$db/local.sqlite" || return 1
-  pkg -o PKG_DBDIR="$db" update -q >/dev/null 2>&1 || return 1
+  pkg -o PKG_DBDIR="$db" update -q >/dev/null || return 1
   # -U: just refreshed. -R: against the repositories. `<`: the installed one is older.
   # Then the name alone (a pkg version never holds a dash), without the base system's.
   pkg -o PKG_DBDIR="$db" version -U -R -q -l '<' | sed -e 's/-[^-]*$//' -e '/^FreeBSD-/d'
