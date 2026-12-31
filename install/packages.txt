@@ -1,0 +1,105 @@
+# install/packages.txt — FreeBSD package names for the modern terminal stack.
+# One per line; # comments ok. Read by bootstrap.sh and test/check-packages.sh.
+#
+# A name with a slash (textproc/py-jc) is the port's ORIGIN. Python and Lua packages carry
+# their interpreter's version in the name (py312-jc, lua54-luacheck) and are renamed when
+# FreeBSD moves to the next one; the origin stays put, and pkg accepts it everywhere.
+
+# ── what bootstrap.sh itself needs (installed by hand first, see README.md) ───
+bash
+git
+sudo
+
+# ── shell + multiplexer ───────────────────────────────────────
+zsh
+tmux
+
+# ── modern CLI core ───────────────────────────────────────────
+eza            # ls
+bat            # cat
+fd-find        # find  (binary: fd). NOT `fd`, which is an unrelated file manager.
+ripgrep        # grep
+zoxide         # cd
+fzf            # fuzzy finder
+git-delta      # git pager / diffs (binary: delta)
+btop           # top
+tealdeer       # tldr
+dust           # du
+procs          # ps
+sd             # sed alternative
+duf            # df
+gron           # greppable JSON
+textproc/py-jc # jc: command output -> JSON
+glow           # markdown in the terminal
+gum            # prompts and pickers for scripts
+xh             # HTTP client
+doggo          # DNS client
+go-yq          # yq (the Go one; binary: yq)
+jnv            # interactive jq
+jujutsu        # jj
+difftastic     # difft
+ast-grep       # structural search
+ouch           # one command for every archive format
+lnav           # log viewer
+gping          # ping with a graph
+hyperfine      # benchmarking
+viddy          # watch
+carapace       # completions
+git-absorb     # fold staged fixes into their commits
+hs-ShellCheck  # shellcheck
+shfmt          # shell formatter
+# Not packaged for FreeBSD: sesh, watchexec. os/freebsd.capabilities marks both optional.
+
+# ── prompt / history / file manager / git ─────────────────────
+starship
+atuin
+yazi
+lazygit
+gh
+uv             # per-project Python
+1password-client2   # op. NOT the package called `op`, a sudo-like tool.
+
+# ── editor ────────────────────────────────────────────────────
+neovim
+tree-sitter-cli     # nvim-treesitter builds parsers with it and the base system's cc
+editors/py-pynvim   # Neovim's Python provider
+
+# ── languages: from pkg, not mise ─────────────────────────────
+# mise downloads prebuilt runtimes, and upstream builds few of them for FreeBSD.
+# Node.js 24, not the newer `node`: tree-sitter-cli depends on node24, and the two cannot be
+# installed together. Installing one removes the other, and its npm with it.
+node24
+npm-node24
+python3
+devel/py-pip
+go
+ruby
+rust
+lua54
+
+# ── language servers, linters, formatters ─────────────────────
+# Mason has no FreeBSD build of these, so Neovim uses the ones on PATH.
+lua-language-server
+stylua
+devel/lua-luacheck
+gopls
+golangci-lint
+rust-analyzer
+terraform-ls
+buf
+devel/py-ruff
+devel/py-ty
+devel/py-yamllint
+# Large, so left to you. Uncomment, or: sudo pkg install <name>
+# llvm22         # clangd (binary: clangd22) and the full LLVM
+# zls            # Zig's language server; brings Zig
+# openjdk21
+# terraform
+
+# ── misc ──────────────────────────────────────────────────────
+curl
+wget
+jq
+w3m            # terminal web browser
+direnv
+gawk
