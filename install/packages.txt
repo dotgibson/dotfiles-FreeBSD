@@ -74,6 +74,7 @@ python3
 devel/py-pip
 go
 ruby
+devel/ruby-gems   # gem, which FreeBSD leaves out of ruby; Mason installs ruby-lsp and rubocop with it
 rust
 lua54
 
