@@ -54,6 +54,22 @@ if grep -q 'FreeBSD-base' /tmp/upgrade; then bad "upgrade touches the base syste
 sudo pkg autoremove -n 2>&1 | tee /tmp/autoremove
 if grep -q 'FreeBSD-' /tmp/autoremove; then bad "cleanup would remove the base system"; else ok "cleanup"; fi
 
+section "up"
+# Core v7.25.0 has no pkg in its list of managers, so there `up` refuses
+# (dotgibson/dotfiles-core#1376). Allowed for that one version only.
+base_packages() { pkg query -x '%n-%v' '^FreeBSD-' | sort; }
+before="$(base_packages)"
+for mode in -n -y; do
+  if out="$(zsh -ic "up $mode" </dev/null 2>&1)"; then
+    ok "up $mode: $(tail -n 1 <<<"$out")"
+  elif grep -qx 'core_version=7.25.0' core.lock && grep -q 'no supported package manager' <<<"$out"; then
+    ok "up $mode refuses, as expected with this Core"
+  else
+    bad "up $mode: $(tail -n 30 <<<"$out")"
+  fi
+done
+if [[ "$(base_packages)" == "$before" ]]; then ok "up left the base system alone"; else bad "up changed the base system"; fi
+
 section "tmux"
 check "tmux starts with the configuration" tmux new-session -d -s t
 tmux show-messages | tail -n 5
