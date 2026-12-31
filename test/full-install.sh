@@ -23,3 +23,12 @@ su -l tester -c 'cd ~/dotfiles-FreeBSD && bash test/full-install-user.sh'
 }
 echo "zsh is the login shell"
 df -h /
+
+# The desktop, once the vendored Core has FreeBSD's part of it (bootstrap.sh says when).
+if su -l tester -c 'cd ~/dotfiles-FreeBSD && ./bootstrap.sh --help' | grep -q -- '^  --desktop'; then
+  su -l tester -c 'cd ~/dotfiles-FreeBSD && test/check-packages.sh install/desktop-packages.txt && ./bootstrap.sh --desktop && ./bootstrap.sh --desktop'
+  sh test/desktop.sh "$(pwd)/desktop-pictures"
+else
+  echo "no desktop yet: this Core does not have FreeBSD's part"
+fi
+df -h /

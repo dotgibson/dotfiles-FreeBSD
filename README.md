@@ -21,7 +21,7 @@ The FreeBSD layer of [dotgibson](https://github.com/dotgibson): the same zsh, tm
 prompt and shortcuts as every other machine, installed from FreeBSD's own packages.
 
 > **Community-maintained.** It gets every shared update and is tested on each change, but it is
-> not used daily by the author. Terminal only for now; there is no desktop setup yet.
+> not used daily by the author. The desktop is optional: see [Desktop](#desktop).
 
 Tested on FreeBSD 15.2 and 14.5, on Intel and AMD (amd64). ARM is untested.
 
@@ -47,6 +47,22 @@ cd ~/dotfiles-FreeBSD
 It installs the packages, links the configuration and makes zsh your login shell. Open a new
 terminal, then run `core-doctor` to check it. It is safe to run again. `--dry-run` shows
 everything it would do and changes nothing; `--links-only` skips the packages.
+
+## Desktop
+
+```sh
+./bootstrap.sh --desktop
+sudo passwd "$USER"   # remote desktop needs a password
+```
+
+This also installs the fleet's tiling desktop (i3, the three-island bar, a translucent
+terminal) and turns on xrdp. Then connect any remote desktop (RDP) client to the machine: the
+login opens the desktop. The keys and settings are in
+[`core/linux-desktop/README.md`](core/linux-desktop/README.md).
+
+Restarting and shutting down from the power menu ask for your password in a terminal. FreeBSD
+allows them without one only to root and the `operator` group, and that group can also read
+every disk directly, so the installer does not add you to it.
 
 ## Updating
 
