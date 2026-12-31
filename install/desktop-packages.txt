@@ -12,7 +12,8 @@ alacritty      # terminal
 rofi           # app launcher on alt-/
 xfce4-panel    # the menu bar that appears at the top edge
 xdotool        # shows and hides it with the pointer
-feh            # wallpaper
+feh            # sets the wallpaper
+wallpapers-freebsd-kde  # the wallpaper: FreeBSD's logo, in blue
 fontconfig     # fc-list, fc-cache: the bar registers its own cap font
 xrdb           # DPI setting
 xsetroot       # solid background
