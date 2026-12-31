@@ -20,5 +20,8 @@ This covers the FreeBSD layer only. The version of Core it carries is in
 
 ### Fixed
 
+- **The prompt's ❖ and ✘, and the ✨ in Core's update line, no longer show as empty boxes** on
+  the desktop. The terminal font lacks them, so two fallback fonts are installed too. Run
+  `./bootstrap.sh --desktop` again to get them.
 - **Neovim's Ruby tools install.** FreeBSD packages `gem` apart from `ruby`, so `ruby-lsp` and
   `rubocop` failed with "Could not find executable gem". `gem` is now installed too.

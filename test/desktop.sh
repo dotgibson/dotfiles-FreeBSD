@@ -53,9 +53,16 @@ if awk -v d="$diff" 'BEGIN { exit !(d ~ /^[0-9]/ && d + 0 < 0.05) }'; then ok "F
 user 'cd ~/.config/polybar/scripts; for m in cpu memory disk battery; do ./load.sh $m; done; ./net.sh; sleep 2; ./load.sh cpu; ./net.sh' | tee /tmp/bar.txt
 if [ "$(grep -c '%{F#.*[0-9]' /tmp/bar.txt)" -ge 4 ] && grep -q '↓.*↑' /tmp/bar.txt; then ok "the bar's readouts"; else bad "the bar's readouts"; fi
 
+# Symbols Core prints that the Nerd Font lacks: without a fallback font they are empty boxes.
+for c in 2756 2718 2728; do
+  if [ -n "$(user "fc-list ':charset=$c' family")" ]; then ok "a font has U+$c"; else bad "no font has U+$c"; fi
+done
+
 user 'i3-msg exec ~/.config/i3/term' >/dev/null
 if wait_for 30 running alacritty; then ok "the terminal opens"; else bad "the terminal does not open"; fi
 sleep 8
+user "tmux send-keys -t desktop 'printf \"\\342\\235\\226 \\342\\234\\230 \\342\\234\\250\\\\n\"' Enter" # draws them, for the picture
+sleep 2
 shot terminal
 
 # Locking must also unlock: a wrong set-up here locks people out of their own session.
