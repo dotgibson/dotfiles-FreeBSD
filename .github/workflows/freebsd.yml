@@ -27,9 +27,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { repository: dotgibson/dotfiles-core, ref: fix/freebsd-core, path: _core, persist-credentials: false }
+        with: { repository: dotgibson/dotfiles-core, ref: fix/up-freebsd, path: _core, persist-credentials: false }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { repository: dotgibson/dotfiles-nvim, ref: fix/mason-freebsd, path: _nvim, persist-credentials: false }
+        with: { repository: dotgibson/dotfiles-nvim, ref: main, path: _nvim, persist-credentials: false }
       - name: try the pending Core and Neovim fixes, on this machine only
         run: |
           git ls-files core | while read -r f; do
@@ -39,6 +39,8 @@ jobs:
           rm -rf core/nvim && cp -a _nvim/nvim core/nvim
           rm -rf _core _nvim
           grep -c foreground core/maint/dotfiles-maint.sh
+          grep -c freebsd core/zsh/60-update.zsh
+          sed -i 's/^core_version=.*/core_version=pending/' core.lock
       - uses: vmactions/freebsd-vm@6039daf7922cbb2e6f15e364505b13e777a06c45 # v1.6.2
         with:
           release: ${{ matrix.release }}
