@@ -70,16 +70,20 @@ if grep -qE 'E[0-9]+:|Error' /tmp/nvim2.log; then bad "Neovim starts with errors
 section "daily job"
 zsh -ic maint-install </dev/null || bad "maint-install"
 if crontab -l | grep -F dotfiles-maint; then ok "scheduled in cron"; else bad "nothing in the crontab"; fi
-# Core up to v7.25.0 waits out the whole limit on the two tmux plugin steps (FreeBSD's timeout
-# waits for the tmux server they leave), so the limit is short here and those two may fail.
-# Drop both allowances once core/ is newer.
-MAINT_TPM_TIMEOUT=60 timeout --foreground 1200 bash core/maint/dotfiles-maint.sh >/tmp/maint.log 2>&1 ||
-  bad "maint exited $?"
+# Core v7.25.0 fails three steps here, all fixed in later Core commits (the tmux pair in
+# dotgibson/dotfiles-core#1374; a half-installed Neovim parser in #1370). They are allowed for
+# that one version, so the first sync past it checks everything again.
+known='^$'
+if grep -qx 'core_version=7.25.0' core.lock; then
+  known='✗ tmux: install new plugins\|✗ tmux: update plugins\|✗ neovim: Lazy sync'
+  export MAINT_TPM_TIMEOUT=60 # each of the two waits out its whole limit
+fi
+timeout --foreground 1200 bash core/maint/dotfiles-maint.sh >/tmp/maint.log 2>&1 || bad "maint exited $?"
 tail -n 80 /tmp/maint.log
-if grep '✗' /tmp/maint.log | grep -v '✗ tmux: .* new plugins\|✗ tmux: update plugins'; then
+if grep '✗' /tmp/maint.log | grep -v "$known"; then
   bad "the daily job reported a failure"
 else
-  ok "daily job"
+  ok "daily job (steps allowed to fail with this Core: $(grep '✗' /tmp/maint.log | grep -c "$known"))"
 fi
 find "$HOME/.local/state" -name '*maint*' -type f 2>/dev/null | head
 
