@@ -9,7 +9,7 @@ This file says only what is true of this repo.
 
 ## What this repo is
 
-The **OS-native layer for FreeBSD**, community tier, terminal only. Packages come from `pkg`.
+The **OS-native layer for FreeBSD**, community tier. The i3 desktop is opt-in (`--desktop`). Packages come from `pkg`.
 
 ## The rules that bite
 

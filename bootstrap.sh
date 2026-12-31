@@ -113,19 +113,41 @@ bootstrap_provision() {
   blib_priv pkg update
 
   blib_say "packages (${#PKGS[@]} from install/packages.txt)"
-  # pkg aborts the whole transaction on one unknown name, so retry one by one on failure
-  # and record what is missing.
-  if blib_priv pkg install -y "${PKGS[@]}"; then
-    blib_ok "packages installed (${#PKGS[@]} requested)"
+  _freebsd_install "${PKGS[@]}"
+}
+
+# _freebsd_install <name>… — pkg aborts the whole transaction on one unknown name, so retry
+# one by one on failure and record what is missing.
+# shellcheck disable=SC2329
+_freebsd_install() {
+  if blib_priv pkg install -y "$@"; then
+    blib_ok "packages installed ($# requested)"
     return 0
   fi
   blib_say "bulk install hit a snag — retrying package by package"
   local p
-  for p in "${PKGS[@]}"; do
+  for p in "$@"; do
     blib_priv pkg install -y "$p" ||
       blib_note_fail "package '$p' — did not install; it may be renamed, dropped, or missing from this quarter's build: pkg search $p"
   done
 }
+
+# ── the desktop (opt-in: ./bootstrap.sh --desktop) ────────────────────────────
+# Declaring this is what turns Core's --desktop on: the packages here, then Core installs the
+# fonts, enables xrdp and links the configs. Only on a Core whose desktop knows FreeBSD's
+# rc.conf; on an older one the flag stays unknown instead of leaving half a desktop.
+if grep -q sysrc "$DOTFILES/core/lib/desktop-lib.sh" 2>/dev/null; then
+  # shellcheck disable=SC2329
+  bootstrap_desktop() {
+    local -a pkgs=()
+    blib_read_pkgs_into pkgs "$DOTFILES/install/desktop-packages.txt" || {
+      blib_note_fail "desktop: install/desktop-packages.txt is not readable — no desktop packages installed"
+      return 0
+    }
+    blib_say "desktop packages (${#pkgs[@]} from install/desktop-packages.txt)"
+    _freebsd_install "${pkgs[@]}"
+  }
+fi
 
 # ── this repo's own links ─────────────────────────────────────────────────────
 # shellcheck disable=SC2329
