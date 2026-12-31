@@ -1,0 +1,33 @@
+name: freebsd
+
+# The real thing: a full bootstrap inside FreeBSD virtual machines. Every other check here
+# runs on Linux, where neither pkg nor FreeBSD's own tools exist.
+on:
+  push:
+    branches: [probe/install]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: freebsd-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: install (${{ matrix.release }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ['15.2', '14.5']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: vmactions/freebsd-vm@6039daf7922cbb2e6f15e364505b13e777a06c45 # v1.6.2
+        with:
+          release: ${{ matrix.release }}
+          copyback: false
+          run: sh test/full-install.sh

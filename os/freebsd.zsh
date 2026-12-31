@@ -1,9 +1,57 @@
-# os/freebsd.zsh — the FreeBSD interactive layer (symlinked to $ZDOTDIR/80-os.zsh by bootstrap;
-# band 80 = OS-native, the range reserved for this repo's own fragment).
-# Put OS-specific aliases, PATH, and package-manager bits HERE — never in Core.
-# It may use any Core helper (00-tools.zsh's _cache_eval and _core_is_wsl, 05-ui.zsh's
-# _core_* primitives).
-#
-# Core ALREADY hooks direnv/gh/uv/ty and already answers "is this WSL?" (_core_is_wsl) —
-# do not re-add either here. Seven os layers each carried a copy until dotfiles-core#449,
-# and the reusable lint workflow now flags a duplicate. See VENDORING.md.
+# os/freebsd.zsh — the FreeBSD interactive layer, linked to $ZDOTDIR/80-os.zsh and loaded
+# after Core. FreeBSD-only bits: PATH, clipboard names, pkg aliases, base-system checks.
+[[ $- == *i* ]] || return 0
+
+# ── PATH: user-local bins first (Core's `clip` scripts and cargo tools land here) ─
+[[ -d "$HOME/.local/bin" && ":$PATH:" != *":$HOME/.local/bin:"* ]] && export PATH="$HOME/.local/bin${PATH:+:$PATH}"
+[[ -d "$HOME/.cargo/bin" && ":$PATH:" != *":$HOME/.cargo/bin:"* ]] && export PATH="$HOME/.cargo/bin${PATH:+:$PATH}"
+
+# ── clipboard: the muscle-memory names, over Core's cross-OS scripts ──────────
+command -v clip       >/dev/null && alias pbcopy='clip'
+command -v clip-paste >/dev/null && alias pbpaste='clip-paste'
+
+# ── conveniences ──────────────────────────────────────────────────────────────
+# This checkout, wherever it was cloned: the layer is sourced through a symlink into it.
+_fbsd_repo="${${(%):-%N}:A:h:h}"
+if [[ -d "$_fbsd_repo/os" && -f "$_fbsd_repo/bootstrap.sh" ]]; then
+  alias dotsync="cd ${(q)_fbsd_repo}"
+else
+  alias dotsync='cd "$HOME/dotfiles-FreeBSD"'   # the documented clone path
+fi
+unset _fbsd_repo
+command -v op >/dev/null 2>&1 && alias opsignin='eval "$(op signin)"'
+
+# localip — interface + IPv4 for everything but loopback (there is no `ip` here).
+localip() {
+  ifconfig -a inet | awk '/^[a-z]/ { sub(":", "", $1); i = $1 } $1 == "inet" && i !~ /^lo/ { print i, $2 }'
+}
+
+# ── pkg ───────────────────────────────────────────────────────────────────────
+alias pkgu='freebsd-pkg upgrade'       # packages only, never the base system
+alias pkgi='sudo pkg install'
+alias pkgs='pkg search'
+alias pkgqs='pkg info -x'              # search installed
+alias pkgr='sudo pkg delete'
+alias pkgwhat='pkg which'              # which package owns a file
+alias pkgfiles='pkg info -l'           # what a package installed
+alias pkginfo='pkg info'
+alias pkgorphans='sudo pkg autoremove' # shows the list and asks
+alias pkgclean='sudo pkg clean'
+alias pkgaudit='sudo pkg audit -F'     # known vulnerabilities in what is installed
+
+# base-check — `up` never updates the base system. Shows what is installed and running,
+# and how to update it. Changes nothing.
+alias base-check='freebsd-pkg base'
+
+# ── auto-start/attach tmux for interactive terminals ──────────────────────────
+# Skipped inside tmux, in VS Code's terminal, without a TTY, and under the fleet's one
+# opt-out, DOTFILES_NO_AUTOTMUX.
+if command -v tmux >/dev/null 2>&1 \
+   && [[ -z "$TMUX" && -z "${DOTFILES_NO_AUTOTMUX:-}" && -t 1 && "$TERM_PROGRAM" != "vscode" ]]; then
+  # Core sets detach-on-destroy off globally; back on for this session, or closing it drops
+  # you into another one instead of ending the login.
+  _fbsd_tmux_s="${DOTFILES_TMUX_SESSION:-main}"
+  tmux attach -t "$_fbsd_tmux_s" \; set-option -t "$_fbsd_tmux_s" detach-on-destroy on 2>/dev/null \
+    || tmux new-session -s "$_fbsd_tmux_s" \; set-option -t "$_fbsd_tmux_s" detach-on-destroy on
+  unset _fbsd_tmux_s
+fi
