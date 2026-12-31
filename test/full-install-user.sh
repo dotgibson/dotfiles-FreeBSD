@@ -68,8 +68,19 @@ timeout 120 nvim --headless README.md +qa 2>&1 | tee /tmp/nvim2.log
 if grep -qE 'E[0-9]+:|Error' /tmp/nvim2.log; then bad "Neovim starts with errors"; else ok "Neovim starts"; fi
 
 section "daily job"
-timeout 900 bash core/maint/dotfiles-maint.sh >/tmp/maint.log 2>&1 || bad "maint exited $?"
-tail -n 60 /tmp/maint.log
+zsh -ic maint-install </dev/null || bad "maint-install"
+if crontab -l | grep -F dotfiles-maint; then ok "scheduled in cron"; else bad "nothing in the crontab"; fi
+# Core up to v7.25.0 waits out the whole limit on the two tmux plugin steps (FreeBSD's timeout
+# waits for the tmux server they leave), so the limit is short here and those two may fail.
+# Drop both allowances once core/ is newer.
+MAINT_TPM_TIMEOUT=60 timeout --foreground 1200 bash core/maint/dotfiles-maint.sh >/tmp/maint.log 2>&1 ||
+  bad "maint exited $?"
+tail -n 80 /tmp/maint.log
+if grep '✗' /tmp/maint.log | grep -v '✗ tmux: .* new plugins\|✗ tmux: update plugins'; then
+  bad "the daily job reported a failure"
+else
+  ok "daily job"
+fi
 find "$HOME/.local/state" -name '*maint*' -type f 2>/dev/null | head
 
 exit "$rc"

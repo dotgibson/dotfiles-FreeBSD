@@ -1,4 +1,4 @@
-# dotfiles-Arch/.gitignore
+# dotfiles-FreeBSD/.gitignore
 *.log
 *.bak
 *.pre-dotfiles.*
@@ -13,18 +13,10 @@ core.[0-9]*
 !.env.example
 
 # ── host-local shell overrides ────────────────────────────────────────────────
-# v4 renamed the host override to 99-local.zsh AND moved it out of the repo — it
-# lives at $ZDOTDIR/99-local.zsh (~/.config/zsh), never here. The old `zsh/local.zsh`
-# rule that used to sit in this file matched a pre-v4 path that no longer exists in
-# this repo at all (there is no top-level zsh/ directory). Kept as belt-and-braces
-# in case anyone drops a copy in for reference.
+# The override lives at $ZDOTDIR/99-local.zsh, outside the repo.
 zsh/99-local.zsh
-zsh/local.zsh
 
-# ── private SSH material — deny-by-default; nothing here is tracked any more. The
-#    client config moved into Core (dotgibson/dotfiles-core#450) as core/ssh/config.
-#    Keep the rule: a key dropped here stays untracked unless deliberately
-#    allowlisted. An OS-specific need is ssh/os.conf and needs its own ! line. ──
+# ── private SSH material: nothing here is tracked ─────────────────────────────
 ssh/*
 
 # ── credentials / key material (defence in depth) ─────────────────────────────
@@ -44,7 +36,7 @@ id_ed25519*
 .npmrc
 
 # ── direnv ────────────────────────────────────────────────────────────────────
-# install/packages.txt installs direnv and os/arch.zsh hooks it into every shell,
+# install/packages.txt installs direnv and Core hooks it into every shell,
 # so an .envrc here would be LOADED — and .envrc is a common home for exported
 # tokens. Ignore the file and its cache.
 .envrc
