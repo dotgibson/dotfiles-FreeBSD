@@ -83,6 +83,7 @@ timeout 600 nvim --headless '+Lazy! restore' +qa >/tmp/nvim.log 2>&1 || bad "plu
 timeout 120 nvim --headless README.md +qa 2>&1 | tee /tmp/nvim2.log
 if grep -qE 'E[0-9]+:|Error' /tmp/nvim2.log; then bad "Neovim starts with errors"; else ok "Neovim starts"; fi
 
+find ~/.local/share/nvim/lazy/LuaSnip -name '*jsregexp*.so' | grep . && ok "jsregexp built" || bad "jsregexp not built: $(grep -i -A5 luasnip /tmp/nvim.log | tail -20)"
 section "daily job"
 zsh -ic maint-install </dev/null || bad "maint-install"
 if crontab -l | grep -F dotfiles-maint; then ok "scheduled in cron"; else bad "nothing in the crontab"; fi

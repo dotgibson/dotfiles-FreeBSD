@@ -29,7 +29,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { repository: dotgibson/dotfiles-core, ref: feat/freebsd-desktop, path: _core, persist-credentials: false }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: { repository: dotgibson/dotfiles-nvim, ref: main, path: _nvim, persist-credentials: false }
+        with: { repository: dotgibson/dotfiles-nvim, ref: fix/luasnip-gmake, path: _nvim, persist-credentials: false }
       - name: try the pending Core and Neovim, on this machine only
         run: |
           git ls-files core | while read -r f; do
