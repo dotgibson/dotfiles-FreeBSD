@@ -16,7 +16,7 @@ pw useradd tester -m -G wheel -s /bin/sh
 cp -R "$(pwd)" /home/tester/dotfiles-FreeBSD
 chown -R tester /home/tester/dotfiles-FreeBSD
 df -h /
-su -l tester -c 'cd ~/dotfiles-FreeBSD && sudo pkg update -q && ./bootstrap.sh'
+su -l tester -c 'cd ~/dotfiles-FreeBSD && bash test/full-install-user.sh'
 [ "$(pw usershow tester | cut -d: -f10)" = /usr/local/bin/zsh ] || {
   echo "FAIL: zsh is not the login shell: $(pw usershow tester)" >&2
   exit 1
