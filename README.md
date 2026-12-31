@@ -57,7 +57,8 @@ sudo passwd "$USER"   # remote desktop needs a password
 
 This also installs the fleet's tiling desktop (i3, the three-island bar, a translucent
 terminal) and turns on xrdp. Then connect any remote desktop (RDP) client to the machine: the
-login opens the desktop. The keys and settings are in
+login opens the desktop, with a FreeBSD wallpaper. For another picture, write its path in
+`~/.config/dotfiles/desktop-wallpaper`. The keys and settings are in
 [`core/linux-desktop/README.md`](core/linux-desktop/README.md).
 
 Restarting and shutting down from the power menu ask for your password in a terminal. FreeBSD

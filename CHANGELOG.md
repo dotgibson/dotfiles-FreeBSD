@@ -11,7 +11,8 @@ This covers the FreeBSD layer only. The version of Core it carries is in
 ### Added
 
 - **An optional desktop.** `./bootstrap.sh --desktop` installs i3, the three-island bar and a
-  translucent terminal, reached over remote desktop (RDP), on FreeBSD 15.2 and 14.5.
+  translucent terminal under a FreeBSD wallpaper, reached over remote desktop
+  (RDP), on FreeBSD 15.2 and 14.5.
 - **The FreeBSD layer, terminal only.** `./bootstrap.sh` installs the tools from `pkg`, links
   the shared configuration and makes zsh the login shell, on FreeBSD 15.2 and 14.5.
 - **`up` updates packages and never the base system**, including on FreeBSD 15, where the base
